@@ -133,6 +133,23 @@
                     </li>
                     @endif
 
+                    @php
+
+                        $isKpiSetupApprover =  \App\Admin\DepartmentApprovers::where('status', 'Active')
+                            ->where('status_level', 2)
+                            ->where('user_id', auth()->user()->id)
+                            ->exists();
+                    @endphp
+
+                    @if($isKpiSetupApprover)
+                        <li class="{{ Route::currentRouteName() == 'kpiForApproval' ? 'active' : '' }}">
+                            <a href="{{ url('department_kpi_approval') }}">
+                                <i class="fa fa-check"></i>
+                                <span class="nav-label">KPI Registration Approval</span>
+                            </a>
+                        </li>
+                    @endif
+
                     @if(check_access('Companies','read') || check_access('Departments','read') || check_access('User Accounts','read') || check_access('Department Approvers','read') || check_access('Timeliness Setup','read') || check_access('Weight Setup','read'))
                     <li class="{{ Route::currentRouteName() == 'settings' ? 'active' : '' }}">
                         <a href="#">

@@ -67,7 +67,7 @@
             <div class="col-lg-3">
                 <div class="ibox float-e-margins">
                     <div class="ibox-title">
-                        <h5>Deactivate</h5>
+                        <h5>Deactivated</h5>
                         <div class="pull-right">
                             <span class="label label-danger">
                                 As of
@@ -77,7 +77,24 @@
                     </div>
                     <div class="ibox-content">
                         <h1> {{ count($department_kpis->where('status', 'Inactive')) }} </h1>
-                        <small>Total Deactivate</small>
+                        <small>Total Deactivated</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5>For Approval</h5>
+                        <div class="pull-right">
+                            <span class="label label-warning">
+                                As of
+                                {{ date('F', mktime(0, 0, 0, (int) $selectedMonth, 1)) }} {{$selectedYear }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="ibox-content">
+                        <h1> {{ count($department_kpis->where('status', '!=', 'Inactive')->where('status', '!=', 'Active')) }} </h1>
+                        <small>Total For Approval</small>
                     </div>
                 </div>
             </div>
@@ -139,6 +156,7 @@
                                         <option value="">All Statuses</option>
                                         <option value="Active" selected>Active</option>
                                         <option value="Inactive">Inactive</option>
+                                        <option value="For Approval">For Approval</option>
                                     </select>
                                 </div>
                             </div>
@@ -169,7 +187,7 @@
                                             
                                             <td class="col-action">
                                                 @if(check_access('Department KPI', 'update'))
-                                                    @if($department_kpi->status != "Inactive")
+                                                    @if(($department_kpi->status != "Inactive") && $department_kpi->status != "Deactivation Approval")
                                                         <button type="button" class="btn btn-sm btn-danger action-btn" data-url="{{ url('deactivate_mdr_setup/'.$department_kpi->id) }}" title="Deactivate">
                                                             <i class="fa fa-trash"></i>
                                                         </button>
@@ -200,7 +218,7 @@
                                                 <textarea name="attachment_description[]" class="form-control" rows="3">{{ $department_kpi->attachment_description }}</textarea>
                                             </td>
                                             <!-- Status -->
-                                            <td class="col-status">
+                                            {{-- <td class="col-status">
                                                 <div class="label label-{{ 
                                                     $department_kpi->status == 'Inactive'
                                                         ? 'danger'
@@ -212,6 +230,23 @@
                                                             : 'Active'
                                                     }}
                                                 </div>
+                                                <input type="hidden" name="status[]" value="{{ $department_kpi->status }}">
+                                            </td> --}}
+                                            <td class="col-status">
+                                                @php
+                                                    $statusClass = [
+                                                        'Inactive' => 'danger',
+                                                        'For Approval' => 'warning',
+                                                        'Activation Approval' => 'warning',
+                                                        'Deactivation Approval' => 'warning',
+                                                        'Active' => 'primary',
+                                                    ][$department_kpi->status] ?? 'default';
+                                                @endphp
+
+                                                <div class="label label-{{ $statusClass }}">
+                                                    {{ $department_kpi->status }}
+                                                </div>
+
                                                 <input type="hidden" name="status[]" value="{{ $department_kpi->status }}">
                                             </td>
                                         </tr>
@@ -249,6 +284,13 @@
             const statusCell = $(rowNode).find('td.col-status');
             const statusText = statusCell.find('.label').text().trim() || statusCell.find('input[name="status[]"]').val();
 
+            if (selectedStatus === 'For Approval') {
+                return [
+                    'For Approval',
+                    'Activation Approval',
+                    'Deactivation Approval'
+                ].includes(statusText);
+            }
             return statusText === selectedStatus;
         });
 
@@ -326,7 +368,7 @@
 
         // Add row
         $('#addRowBtn').on('click', function() {
-            $('#statusFilter').val('Active');
+            $('#statusFilter').val('For Approval');
             table.draw();
             
             const newRowHtml = `
@@ -343,8 +385,8 @@
                     <td><textarea name="weight[]" class="form-control numerical" rows="3"></textarea></td>
                     <td><textarea name="attachment_description[]" class="form-control" rows="3"></textarea></td>
                     <td class="col-status">
-                        <div class="label label-primary">Active</div>
-                        <input type="hidden" name="status[]" value="Active">
+                        <div class="label label-primary">For Approval</div>
+                        <input type="hidden" name="status[]" value="For Approval">
                     </td>
                 </tr>
             `;
