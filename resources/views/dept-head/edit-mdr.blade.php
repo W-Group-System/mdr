@@ -23,7 +23,7 @@
             <div class="row">
                 <div class="col-xs-2">
                     @if($previousMdr)
-                        <a class="btn btn-default btn-lg" href="{{ url($editRoute) }}?{{ http_build_query([
+                        <a class="btn btn-default btn-sm" href="{{ url($editRoute) }}?{{ http_build_query([
                             'department_id' => $previousMdr->department_id,
                             'yearAndMonth' => $previousMdr->year.'-'.str_pad($previousMdr->month, 2, '0', STR_PAD_LEFT),
                             'mdr_id' => $previousMdr->id,
@@ -31,17 +31,17 @@
                             <i class="fa fa-chevron-left"></i>
                         </a>
                     @else
-                        <button class="btn btn-default btn-lg" type="button" disabled aria-label="No previous MDR">
+                        <button class="btn btn-default btn-sm" type="button" disabled aria-label="No previous MDR">
                             <i class="fa fa-chevron-left"></i>
                         </button>
                     @endif
                 </div>
                 <div class="col-xs-8">
-                    <h1 class="text-center">{{ date('F Y', strtotime($yearAndMonth)) }}</h1>
+                    <h5 class="text-center">{{ date('F Y', strtotime($yearAndMonth)) }}</h5>
                 </div>
                 <div class="col-xs-2 text-right">
                     @if($nextMdr)
-                        <a class="btn btn-default btn-lg" href="{{ url($editRoute) }}?{{ http_build_query([
+                        <a class="btn btn-default btn-sm" href="{{ url($editRoute) }}?{{ http_build_query([
                             'department_id' => $nextMdr->department_id,
                             'yearAndMonth' => $nextMdr->year.'-'.str_pad($nextMdr->month, 2, '0', STR_PAD_LEFT),
                             'mdr_id' => $nextMdr->id,
@@ -49,7 +49,7 @@
                             <i class="fa fa-chevron-right"></i>
                         </a>
                     @else
-                        <button class="btn btn-default btn-lg" type="button" disabled aria-label="No next MDR">
+                        <button class="btn btn-default btn-sm" type="button" disabled aria-label="No next MDR">
                             <i class="fa fa-chevron-right"></i>
                         </button>
                     @endif
