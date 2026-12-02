@@ -47,6 +47,13 @@ Route::group(['middleware' => ['auth','deactivate']], function () {
     Route::post('/duplicateDepartmentKpiSave/{id}', 'Admin\DepartmentKpiController@duplicateDepartmentKpiSave');
     Route::post('/deactivate_mdr_setup/{id}', 'Admin\DepartmentKpiController@deactivate');
     Route::post('/activate_mdr_setup/{id}', 'Admin\DepartmentKpiController@activate');
+    Route::get('/department_kpi_approval', 'Admin\DepartmentKpiController@department_kpi_approval')->name('kpiForApproval');
+    Route::get('/department_kpi_approval_view', 'Admin\DepartmentKpiController@department_kpi_approval_view')->name('kpi_setup_approval.view');
+    Route::post('/disapprove_request/{id}', 'Admin\DepartmentKpiController@disapprove_request');
+    Route::post('/approve_request/{id}', 'Admin\DepartmentKpiController@approve_request');
+    Route::post('approve_all_request', 'Admin\DepartmentKpiController@approve_all_request');
+    Route::post('disapprove_all_request', 'Admin\DepartmentKpiController@disapprove_all_request');
+
     // Added
     Route::get('/department_kpis_list', 'Admin\DepartmentKpiController@list')->name('kpi.view')->middleware('checkAccess');
     Route::post('/addBulkDepartmentKpi', 'Admin\DepartmentKpiController@addBulkDepartmentKpi')->name('kpi.addBulk');
