@@ -26,7 +26,7 @@
                     @endif
                 </div>
                 <div class="col-xs-8">
-                    <h5 class="text-center">{{ date('F Y', strtotime($mdrSummary->year.'-'.$mdrSummary->month)) }}</h5>
+                    <h5 class="text-center" style="font-size: 16px;">{{ date('F Y', strtotime($mdrSummary->year.'-'.$mdrSummary->month)) }}</h5>
                 </div>
                 <div class="col-xs-2 text-right">
                     @if($nextMdr)
