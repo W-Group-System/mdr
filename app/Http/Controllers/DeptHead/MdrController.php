@@ -151,22 +151,7 @@ class MdrController extends Controller
     
     //mdr/edit_mdr page
     public function edit(Request $request) {
-        // dd($request->all());
-        $departmentalGoals = DepartmentalGoals::where('department_id', auth()->user()->department_id)->where('year', date('Y', strtotime($request->yearAndMonth)))->where('month', date('m', strtotime($request->yearAndMonth)))->get();
-        $innovations = Innovation::where('department_id', auth()->user()->department_id)->where('year', date('Y', strtotime($request->yearAndMonth)))->where('month', date('m', strtotime($request->yearAndMonth)))->get();
-        $mdr = Mdr::with('departments','innovation','departmentalGoals')->findOrFail($request->mdr_id);
-        $department_kpis = DepartmentKpi::where('department_id', auth()->user()->department_id)
-        ->where('status', 'Active')->orderBy('name', 'asc')->get();
-        return view('dept-head.edit-mdr',
-            array(
-                'departmentalGoals' => $departmentalGoals,
-                'yearAndMonth' => $request->yearAndMonth,
-                'innovations' => $innovations,
-                'department_kpis' => $department_kpis,
-                'mdr' => $mdr
-            )
-        );
-        // dd($departmentalGoals);
+        return $this->editMdrPeriod($request, auth()->user()->department_id, 'edit_mdr');
     }
 
     public function submitMdr(Request $request) 
@@ -368,23 +353,77 @@ class MdrController extends Controller
     }
 
     public function iaViewEdit(Request $request) {
-        // dd($request->all());
-        $departmentalGoals = DepartmentalGoals::where('department_id', '20')->where('year', date('Y', strtotime($request->yearAndMonth)))->where('month', date('m', strtotime($request->yearAndMonth)))->get();
-        $innovations = Innovation::where('department_id', '20')->where('year', date('Y', strtotime($request->yearAndMonth)))->where('month', date('m', strtotime($request->yearAndMonth)))->get();
-        $mdr = Mdr::with('departments','innovation','departmentalGoals')->findOrFail($request->mdr_id);
-        $department_kpis = DepartmentKpi::where('department_id', '20')
-        ->where('status', 'Active')->orderBy('name', 'asc')->get();
-        return view('dept-head.edit-mdr',
-            array(
-                'departmentalGoals' => $departmentalGoals,
-                'yearAndMonth' => $request->yearAndMonth,
-                'innovations' => $innovations,
-                'department_kpis' => $department_kpis,
-                'mdr' => $mdr
-            )
-        );
-        // dd($departmentalGoals);
+        return $this->editMdrPeriod($request, '20', 'edit_mdr_audit');
     }
 
-    
+    private function editMdrPeriod(Request $request, $departmentId, $editRoute)
+    {
+        $yearAndMonth = $request->input('yearAndMonth', date('Y-m'));
+        $year = date('Y', strtotime($yearAndMonth));
+        $month = date('m', strtotime($yearAndMonth));
+        $period = Carbon::createFromFormat('Y-m', $year.'-'.$month)->startOfMonth();
+        $navigation = $this->mdrNavigation($departmentId, $year, $month);
+
+        $viewData = [
+            'yearAndMonth' => $period->format('Y-m'),
+            'previousMdr' => $navigation['previous'],
+            'nextMdr' => $navigation['next'],
+            'editRoute' => $editRoute,
+        ];
+
+        $viewData['mdr'] = Mdr::with('departments', 'innovation', 'departmentalGoals')
+            ->where('department_id', $departmentId)
+            ->where('year', $year)
+            ->where('month', $month)
+            ->first();
+
+        if ($viewData['mdr']) {
+            $viewData['departmentalGoals'] = DepartmentalGoals::where('department_id', $departmentId)
+                ->where('year', $year)
+                ->where('month', $month)
+                ->get();
+            $viewData['innovations'] = Innovation::where('department_id', $departmentId)
+                ->where('year', $year)
+                ->where('month', $month)
+                ->get();
+            $viewData['department_kpis'] = DepartmentKpi::where('department_id', $departmentId)
+                ->where('status', 'Active')
+                ->orderBy('name', 'asc')
+                ->get();
+        }
+
+        return view('dept-head.edit-mdr', $viewData);
+    }
+
+    private function mdrNavigation($departmentId, $year, $month)
+    {
+        $previous = Mdr::where('department_id', $departmentId)
+            ->where(function ($query) use ($year, $month) {
+                $query->where('year', '<', $year)
+                    ->orWhere(function ($query) use ($year, $month) {
+                        $query->where('year', $year)
+                            ->where('month', '<', (int) $month);
+                    });
+            })
+            ->orderBy('year', 'desc')
+            ->orderBy('month', 'desc')
+            ->first();
+
+        $next = Mdr::where('department_id', $departmentId)
+            ->where(function ($query) use ($year, $month) {
+                $query->where('year', '>', $year)
+                    ->orWhere(function ($query) use ($year, $month) {
+                        $query->where('year', $year)
+                            ->where('month', '>', (int) $month);
+                    });
+            })
+            ->orderBy('year')
+            ->orderBy('month')
+            ->first();
+
+        return [
+            'previous' => $previous,
+            'next' => $next,
+        ];
+    }
 }

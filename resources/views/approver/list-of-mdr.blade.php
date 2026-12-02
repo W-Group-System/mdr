@@ -10,6 +10,41 @@
     <div class="row">
         <h1 class="text-center">{{$mdrSummary->departments->name}}</h1>
         <div class="col-lg-12">
+            <div class="row">
+                <div class="col-xs-2">
+                    @if($previousMdr)
+                        <a class="btn btn-default btn-lg" href="{{ url('list_of_mdr/'.$previousMdr->id) }}?{{ http_build_query(array_merge([
+                            'department_id' => $previousMdr->department_id,
+                            'yearAndMonth' => $previousMdr->year.'-'.str_pad($previousMdr->month, 2, '0', STR_PAD_LEFT),
+                        ], $approvalFilter ? ['filter' => $approvalFilter] : [])) }}" aria-label="Previous month with MDR">
+                            <i class="fa fa-chevron-left"></i>
+                        </a>
+                    @else
+                        <button class="btn btn-default btn-lg" type="button" disabled aria-label="No previous MDR">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                    @endif
+                </div>
+                <div class="col-xs-8">
+                    <h2 class="text-center">{{ date('F Y', strtotime($mdrSummary->year.'-'.$mdrSummary->month)) }}</h2>
+                </div>
+                <div class="col-xs-2 text-right">
+                    @if($nextMdr)
+                        <a class="btn btn-default btn-lg" href="{{ url('list_of_mdr/'.$nextMdr->id) }}?{{ http_build_query(array_merge([
+                            'department_id' => $nextMdr->department_id,
+                            'yearAndMonth' => $nextMdr->year.'-'.str_pad($nextMdr->month, 2, '0', STR_PAD_LEFT),
+                        ], $approvalFilter ? ['filter' => $approvalFilter] : [])) }}" aria-label="Next month with MDR">
+                            <i class="fa fa-chevron-right"></i>
+                        </a>
+                    @else
+                        <button class="btn btn-default btn-lg" type="button" disabled aria-label="No next MDR">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-12">
             <div class="ibox float-e-margins" style="margin-top: 10px;">
                 <div class="ibox-title">
                     <h5>MDR Rating</h5>
