@@ -145,6 +145,11 @@
                             @foreach ($filteredMdrs as $key => $approver)
                                 @php
                                     $mdr = $approver->mdrRelationship;
+                                    $reportUrl = url('list_of_mdr/'.$mdr->id).'?'.http_build_query([
+                                        'filter' => $filter,
+                                        'department_id' => $mdr->department_id,
+                                        'yearAndMonth' => $mdr->year.'-'.str_pad($mdr->month, 2, '0', STR_PAD_LEFT),
+                                    ]);
                                 @endphp
                                 <tr>
                                     <td>
@@ -154,7 +159,7 @@
                                         <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#mdrStatusModal{{$mdr->id}}">
                                                 <i class="fa fa-history"></i>
                                         </button>
-                                        <a href="{{url('list_of_mdr/'.$mdr->id)}}" class="btn btn-warning btn-sm" onclick="show()">
+                                        <a href="{{ $reportUrl }}" class="btn btn-warning btn-sm" onclick="show()">
                                             <i class="fa fa-pencil-square-o"></i>                                            
                                         </a>
                                     </td>

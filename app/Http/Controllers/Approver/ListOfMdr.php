@@ -53,11 +53,43 @@ class ListOfMdr extends Controller
         $maxTotal = $activeWeightSetup ? $activeWeightSetup->weight : 3.00; 
 
         $mdrSummary = Mdr::with('departments','innovation','departmentalGoals')->findOrFail($id);
+        $month = (int) $mdrSummary->month;
+        $approvalFilter = request()->query('filter');
+        if (!in_array($approvalFilter, ['all', 'for-approval', 'returned', 'approved'], true)) {
+            $approvalFilter = null;
+        }
+
+        $previousMdr = Mdr::where('department_id', $mdrSummary->department_id)
+            ->where(function ($query) use ($mdrSummary, $month) {
+                $query->where('year', '<', $mdrSummary->year)
+                    ->orWhere(function ($query) use ($mdrSummary, $month) {
+                        $query->where('year', $mdrSummary->year)
+                            ->where('month', '<', $month);
+                    });
+            })
+            ->orderBy('year', 'desc')
+            ->orderBy('month', 'desc')
+            ->first();
+
+        $nextMdr = Mdr::where('department_id', $mdrSummary->department_id)
+            ->where(function ($query) use ($mdrSummary, $month) {
+                $query->where('year', '>', $mdrSummary->year)
+                    ->orWhere(function ($query) use ($mdrSummary, $month) {
+                        $query->where('year', $mdrSummary->year)
+                            ->where('month', '>', $month);
+                    });
+            })
+            ->orderBy('year')
+            ->orderBy('month')
+            ->first();
         
         return view('approver.list-of-mdr', 
             array(
                 'mdrSummary' => $mdrSummary,
                 'maxTotal' => $maxTotal,
+                'previousMdr' => $previousMdr,
+                'nextMdr' => $nextMdr,
+                'approvalFilter' => $approvalFilter,
             )
         );
     }

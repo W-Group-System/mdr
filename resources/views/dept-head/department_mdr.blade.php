@@ -49,7 +49,8 @@
                                             </button>
 
                                             <form action="{{ url('edit_mdr') }}" method="get" style="display: inline-block;" onsubmit="show()">
-                                                <input type="hidden" name="yearAndMonth" value="{{ $mdr->year.'-'.$mdr->month }}">
+                                                <input type="hidden" name="department_id" value="{{ $mdr->department_id }}">
+                                                <input type="hidden" name="yearAndMonth" value="{{ $mdr->year.'-'.str_pad($mdr->month, 2, '0', STR_PAD_LEFT) }}">
                                                 <input type="hidden" name="mdr_id" value="{{ $mdr->id }}">
 
                                                 <button type="submit" class="btn btn-sm btn-warning">

@@ -19,9 +19,52 @@
 
 <div class="wrapper wrapper-content">
     <div class="row">
-        <h1 class="text-center">{{ date('F Y', strtotime($yearAndMonth)) }}</h1>
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-xs-2">
+                    @if($previousMdr)
+                        <a class="btn btn-default btn-sm" href="{{ url($editRoute) }}?{{ http_build_query([
+                            'department_id' => $previousMdr->department_id,
+                            'yearAndMonth' => $previousMdr->year.'-'.str_pad($previousMdr->month, 2, '0', STR_PAD_LEFT),
+                            'mdr_id' => $previousMdr->id,
+                        ]) }}" aria-label="Previous month with MDR">
+                            <i class="fa fa-chevron-left"></i>
+                        </a>
+                    @else
+                        <button class="btn btn-default btn-sm" type="button" disabled aria-label="No previous MDR">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                    @endif
+                </div>
+                <div class="col-xs-8">
+                    <h5 class="text-center" style="font-size: 16px;">{{ date('F Y', strtotime($yearAndMonth)) }}</h5>
+                </div>
+                <div class="col-xs-2 text-right">
+                    @if($nextMdr)
+                        <a class="btn btn-default btn-sm" href="{{ url($editRoute) }}?{{ http_build_query([
+                            'department_id' => $nextMdr->department_id,
+                            'yearAndMonth' => $nextMdr->year.'-'.str_pad($nextMdr->month, 2, '0', STR_PAD_LEFT),
+                            'mdr_id' => $nextMdr->id,
+                        ]) }}" aria-label="Next month with MDR">
+                            <i class="fa fa-chevron-right"></i>
+                        </a>
+                    @else
+                        <button class="btn btn-default btn-sm" type="button" disabled aria-label="No next MDR">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    @endif
+                </div>
+            </div>
+        </div>
         @include('components.error')
 
+        @if(!$mdr)
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    No MDR report is available for {{ date('F Y', strtotime($yearAndMonth)) }}.
+                </div>
+            </div>
+        @else
         <!-- Department Goals -->
         <div class="col-md-12">
             <div class="ibox float-e-margins" style="margin-top: 10px;">
@@ -526,6 +569,7 @@
 @include('dept-head.add_innovation')
 @include('dept-head.add_process_improvement')
 @include('dept-head.edit_kpi')
+        @endif
 @endsection
 
 @push('scripts')
